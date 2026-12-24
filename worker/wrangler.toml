@@ -6,9 +6,8 @@ compatibility_date = "2026-12-01"
 # Where the gift page lives. Must end with a slash. QR codes are made from this address.
 PAGE_URL = "https://rruss.github.io/gift/"
 
-# Secrets, never put them in this file (the repo is public):
-#   npx wrangler secret put TOPIC        required, from setup.html
-#   npx wrangler secret put NTFY_TOKEN   recommended, from a free ntfy.sh account
+# The bot's token is a secret, never put it in this file (the repo is public).
+# `node setup.mjs` asks for it, saves it here as BOT_TOKEN and connects the bot.
 
 [[durable_objects.bindings]]
 name = "BOOK"

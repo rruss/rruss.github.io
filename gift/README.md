@@ -1,52 +1,51 @@
 # Gift QR → Kaspi certificate
 
-Each printed QR code opens a gift page. When the recipient taps the gift box, your phone gets a push notification with their name. You send the prepared Kaspi certificate, tap **Sent ✅**, and the status on their screen changes to "Готово!".
+A printed QR code opens a New Year page with your wish. When the recipient taps the tree, a Telegram bot tells you who opened their gift. You send the prepared Kaspi certificate, tap **Sent ✅**, and the status on their page changes to "Готово!".
 
 ```
-QR card ──► gift page (GitHub Pages) ──► Worker (Cloudflare) ──► ntfy.sh ──► your phone
-                       ▲                    ▲       │                           │
-                       └───── "Готово!" ────┼───────┘                           │
-                                            └───────────── "Sent ✅" ◄───────────┘
+QR card ──► gift page (GitHub Pages) ──► Worker (Cloudflare) ──► Telegram bot ──► you
+                       ▲                    ▲       │                              │
+                       └───── "Готово!" ────┼───────┘                              │
+                                            └────────────── "Sent ✅" ◄────────────┘
 ```
 
-The Worker keeps the list of gifts and their status. It is also needed because ntfy.sh rejects messages published by other websites.
+The bot needs no hosting of its own: its code is in the Worker.
 
 ## Setup
 
-1. **Install ntfy** on your phone. A free ntfy.sh account and access token are recommended: without a token, the Worker may share ntfy's limits with other Cloudflare users.
-2. **Deploy the Worker** (free Cloudflare account):
+1. **Deploy the Worker** (free Cloudflare account):
    ```
    cd worker
    npx wrangler login --scopes account:read user:read workers_scripts:write
    npx wrangler deploy
    ```
    Put the address it prints in `gift/config.js`.
-3. **Publish the pages**: push to `main`. They appear at `https://rruss.github.io/gift/`.
-4. **Open `https://rruss.github.io/gift/setup.html`**, copy the topic, subscribe to it in the ntfy app, and save it in the Worker:
-   ```
-   npx wrangler secret put TOPIC
-   npx wrangler secret put NTFY_TOKEN   # optional, recommended
-   ```
-5. **Send a test notification** and tap **Sent ✅** on your phone. The setup page confirms that it worked.
-6. **Open this page on my phone** shows a QR code that gives your phone the same list of gifts.
+2. **Publish the pages**: push to `main`. They appear at `https://rruss.github.io/gift/`.
+3. **Create a bot**: in Telegram, send `/newbot` to @BotFather. Keep the token private.
+4. **Connect it**: in the `worker` folder, run `node setup.mjs` and paste the token. Open the link it prints and press **Start**. The bot then answers only you.
 
 ## For each gift
 
-1. Add it in `setup.html` with a name and your wish. The wish is on the page from the first moment, because the recipient may leave for Kaspi before "Готово!" appears. Without a wish, the page shows the standard one from `index.html`. Both can be changed later without reprinting.
-2. Rehearse: **Open page**, tap the box, tap **Sent ✅**. Try it on mobile data too.
-3. Press **Reset**, so the gift says **Not opened** again.
-4. Print the card at 100% scale. Scan it once to check it, without tapping the box.
+1. **➕ New gift**: send the name and your wish. You get the QR code as a picture and as a file.
+2. **🖼 Card**: add a photo or your own design if you like, preview the card, choose where the QR code goes. The finished card comes to the chat; to print from a computer, use **Open in browser**.
+3. **Rehearse**: **Open the page**, tap the tree, tap **Sent ✅** in the chat. Try it on mobile data too.
+4. **♻️ Reset**, so the gift is ⚪️ not opened again. Otherwise the recipient will see your rehearsal.
+5. **Print at 100% scale** (85 × 55 mm) and scan the printed card once, without tapping the tree.
+
+The name, wish and card can be changed at any time: the QR code stays the same.
+
+On the day: sound on for the bot's chat, and the certificate in Kaspi filled in up to «Подарить сертификат».
 
 ## Changing the design
 
 | File | What it is | Redesign |
 |---|---|---|
 | `index.html`, `img/` | The recipient's page: looks, texts, pictures | Change freely |
-| `setup.html` | Your page: looks and texts | Change freely, keep the element ids |
+| `card.html` | Card page: looks and texts | Change freely, keep the element ids |
+| `card.js` | How the printed card is drawn | `draw()` and `layout()` |
 | `gift.js` | The gift process in the browser | Leave alone |
-| `setup.js` | Gift list, QR codes, printing | Leave alone |
 | `config.js` | Address of the Worker | Leave alone |
-| `../worker/` | Gifts, statuses, notifications (and the notification texts) | Leave alone |
+| `../worker/` | Gifts, notifications, the bot | Leave alone |
 
 `index.html` needs only two things from `gift.js`:
 
@@ -62,17 +61,16 @@ Open `index.html#demo` to try a design without real notifications, or `#demo=wai
 ## Privacy and safety
 
 - **No money moves automatically.** You always press the Kaspi button yourself.
-- Each QR code contains only that gift's random id. Whoever has it can see that gift's name and wish and open that gift, nothing else.
-- Your topic controls everything, so keep it private. It is not in the repo or in the QR codes.
-- Names and wishes are stored in your Cloudflare account. Names also pass through ntfy.sh in the notification. Don't put phone numbers or amounts in them.
+- A QR code contains only that gift's random id. Whoever has it can see that gift's name and wish and open that gift, nothing else. Editing its card needs a separate key that only your chat has.
+- Whoever has the bot's token controls the bot. It is stored only as a secret in your Cloudflare account. If it leaks, make a new one in @BotFather and run `node setup.mjs` again.
+- Names, wishes and statuses are stored in your Cloudflare account. They also pass through Telegram, and photos for cards are stored there. Don't put phone numbers or amounts in names and wishes.
 - A gift marked as sent never notifies you again. An unsent gift can remind you every 5 minutes at most, when its page is reopened.
-
-`qrcode.min.js` is [qrcodejs](https://github.com/davidshimjs/qrcodejs) 1.0.0 by davidshimjs, MIT license.
 
 ## If something fails
 
-- **The Sent ✅ button doesn't appear**: tap the notification to open `setup.html`, then press **Mark as sent ✅**.
-- **"topic does not match"**: the topic in `setup.html` differs from the Worker's `TOPIC` secret.
-- **No notification arrives**: Android: Settings → Apps → ntfy → Battery → Unrestricted. The gift list shows if ntfy refused the message.
+- **The bot doesn't answer**: run `node setup.mjs` again and open the link it prints.
+- **You missed the message or can't find the button**: **🎁 My gifts** → the gift → **Mark as sent ✅**.
+- **A gift shows ⚠️**: the recipient opened it, but Telegram didn't deliver the message to you. Send the certificate and mark it as sent.
 - **The recipient's page stays on "упаковывается"**: after 3 minutes it switches to a calm "загляни чуть позже" message. The gift still arrives in Kaspi either way.
-- **You lost the topic**: it is shown in the ntfy app. Type it into `setup.html`.
+
+`worker/src/vendor/qrcode-generator.cjs` is [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4 by Kazuhiko Arase, MIT license.
