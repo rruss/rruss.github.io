@@ -1,0 +1,19 @@
+name = "gift-relay"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Where the gift page lives. Must end with a slash. QR codes are made from this address.
+PAGE_URL = "https://rruss.github.io/gift/"
+
+# Secrets, never put them in this file (the repo is public):
+#   npx wrangler secret put TOPIC        required, from setup.html
+#   npx wrangler secret put NTFY_TOKEN   recommended, from a free ntfy.sh account
+
+[[durable_objects.bindings]]
+name = "BOOK"
+class_name = "GiftBook"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GiftBook"]

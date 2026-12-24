@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#a9cbe4">
+<title>🎁</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{min-height:100vh; min-height:100svh; overflow-x:hidden; -webkit-tap-highlight-color:transparent}
+  button{font:inherit; color:inherit; background:none; border:0; cursor:pointer; -webkit-appearance:none}
+  button:disabled{cursor:default}
+  [hidden]{display:none!important}
+  main.big{zoom:var(--z,1); min-height:calc(100svh / var(--z,1))}
+  h1,p{overflow-wrap:anywhere; text-wrap:balance}
+
+  body{background:#a9cbe4; color:#12303f; font-family:"Trebuchet MS","Segoe UI",Roboto,-apple-system,sans-serif; transition:background 1.8s,color 1s}
+  body.open{background:#02214f; color:#fff}
+  body[data-state=done]{background:#010516}
+  main{height:100svh; display:flex; flex-direction:column; align-items:center; overflow-x:clip; position:relative}
+  .text{position:relative; z-index:3; padding:max(34px,5.500svh) 22px 0; max-width:min(94vw,760px); text-align:center; flex:1 0 auto}
+  h1{font-size:clamp(26px,min(8.200vw,5svh),62px); line-height:1.12; font-weight:700}
+  /* the wish is the main text, the status is a small label under it */
+  .wish{margin-top:.5em; font-size:clamp(16px,min(4.900vw,2.900svh),36px); line-height:1.36}
+  .open .wish{color:#ffe3a3}
+  .long .wish{font-size:clamp(14px,min(4vw,2.300svh),30px)}
+  .status{display:inline-block; margin-top:.9em; padding:.45em 1em .5em; border-radius:1.4em; background:#ffffffb8; font-size:clamp(13px,min(3.700vw,2.200svh),26px); line-height:1.3; font-weight:700}
+  .status:empty{visibility:hidden}
+  .open .status{background:#0a1a44b0; box-shadow:inset 0 0 0 1px #ffd77766; font-weight:400}
+  [data-state=done] .status{background:#ffd777; color:#2a1c00; text-shadow:none; font-weight:700}
+  .open .text{text-shadow:0 1px 8px #000b}
+  /* the scene: its empty sky lies behind the text */
+  .scene{--w:100vw; position:relative; flex:0 1 calc(var(--w)*1.250); min-height:calc(var(--w)*.8); width:var(--w); margin-top:24px}
+  .clip{position:absolute; left:0; right:0; top:calc(var(--w)*-.450); bottom:0; overflow:hidden}
+  .pics{position:absolute; left:0; top:0; width:100%; height:calc(var(--w)*1.770); -webkit-mask:linear-gradient(#0000,#000 16%); mask:linear-gradient(#0000,#000 16%)}
+  .pics img{position:absolute; inset:0; width:100%; height:100%; transition:opacity 1.8s}
+  .dusk,.night{opacity:0}
+  .open .dusk{opacity:1}
+  [data-state=done] .night{opacity:1}
+  .lamps i{position:absolute; width:26px; height:26px; margin:-13px; border-radius:50%; opacity:0; background:radial-gradient(#fff3c4,#ffc44d 22%,#ffb02e66 40%,#ffb02e00 70%)}
+  [data-state=waiting] .lamps i,[data-state=slow] .lamps i{animation:lamp 2.400s calc(1.200s + var(--i)*.14s) ease-in-out infinite}
+  [data-state=done] .lamps i{animation:lamp 3.400s calc(var(--i)*.31s) ease-in-out infinite}
+  @keyframes lamp{0%,70%,100%{opacity:0}25%,40%{opacity:1}}
+  .glow{position:absolute; left:50%; top:27%; width:64%; aspect-ratio:1; transform:translate(-50%,-50%) scale(.3); opacity:0; background:radial-gradient(#ffe9a8,#ffc44d88 16%,#ffb02e33 38%,#ffb02e00 68%); transition:all 1.600s .5s}
+  [data-state=done] .glow{opacity:.9; transform:translate(-50%,-50%)}
+  .ring{position:absolute; left:50%; top:27%; width:70px; height:70px; margin:-35px; border:3px solid #fff; border-radius:50%; animation:ping 2.200s ease-out infinite}
+  @keyframes ping{from{transform:scale(.45); opacity:1}70%,to{transform:scale(1.250); opacity:0}}
+  .open .ring{display:none}
+  .tap{position:absolute; z-index:2; left:16%; right:16%; top:0; bottom:8%; border-radius:20px}
+  .tap:focus-visible{outline:3px solid #fff}
+  .lamps.wide,.lamps.ultra{display:none}
+  .lamps b{position:absolute; width:120px; height:120px; margin:-60px; border-radius:50%; opacity:0; transition:opacity 2s; background:radial-gradient(#ffdf9a99,#ffb84a33 40%,#ffb84a00 70%)}
+  .open .lamps b{opacity:1}
+  /* wide screens: the whole village fills the page, text goes to the sky on the left */
+  @media (min-aspect-ratio:1/1){
+    main{height:auto; min-height:100svh; overflow:hidden}
+    .scene{--w:max(100vw,179.310svh); position:absolute; left:auto; right:0; top:0; height:calc(var(--w)*.5577); min-height:0; margin:0}
+    .clip{inset:0}
+    .pics{inset:0; height:100%; -webkit-mask:none; mask:none}
+    .lamps.tall{display:none} .lamps.wide{display:inline}
+    .glow{left:78%; top:9%; width:26%} .ring{left:78%; top:9%; width:7%; height:auto; aspect-ratio:1; margin:0; animation-name:pingw}
+    @keyframes pingw{from{transform:translate(-50%,-50%) scale(.45); opacity:1}70%,to{transform:translate(-50%,-50%) scale(1.250); opacity:0}}
+    .tap{left:62%; right:6%; top:0; bottom:4%}
+    /* text: centred in the sky, sized by whichever side of the window is shorter */
+    .text{flex:none; align-self:flex-start; box-sizing:border-box; width:46vw; max-width:none; min-height:52svh; margin-left:5vw; padding:3svh 0; text-align:left; display:flex; flex-direction:column; justify-content:center}
+    h1{font-size:clamp(22px,min(4.600vw,9.500svh),120px)}
+    .wish{font-size:clamp(14px,min(2vw,4.500svh),56px)} .long .wish{font-size:clamp(12px,min(1.700vw,3.700svh),46px)}
+    .status{align-self:flex-start; font-size:clamp(12px,min(1.450vw,3.300svh),40px)}
+  }
+  @media (min-aspect-ratio:19/10){
+    .scene{--w:max(100vw,278.300svh); right:auto; left:max(100vw - var(--w),min(0px,74vw - var(--w)*.658)); height:calc(var(--w)*.3594)}
+    .lamps.wide{display:none} .lamps.ultra{display:inline}
+    .glow{left:65.800%; top:10.500%; width:17%} .ring{left:65.800%; top:10.500%; width:4.800%}
+    .tap{left:55%; right:24%}
+    .lamps i{width:20px; height:20px; margin:-10px}
+  }
+  #snow{position:fixed; inset:0; z-index:2; pointer-events:none; overflow:hidden}
+  #snow i{position:absolute; top:-12px; border-radius:50%; background:#fff; animation:fall linear infinite}
+  @keyframes fall{to{transform:translate(24px,106vh)}}
+  @media (prefers-reduced-motion:reduce){#snow{display:none} *{animation:none!important; transition:none!important}}
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+<main>
+  <div class="text">
+    <h1 id="title"></h1>
+    <p id="wish" class="wish"></p>
+    <p id="status" class="status" role="status"></p>
+  </div>
+  <div class="scene">
+    <div class="clip"><div class="pics" aria-hidden="true">
+      <picture><source media="(min-aspect-ratio:19/10)" srcset="img/tree-day-ultra.webp"><source media="(min-aspect-ratio:1/1)" srcset="img/tree-day-wide.webp"><img class="day" src="img/tree-day.webp" alt=""></picture><picture><source media="(min-aspect-ratio:19/10)" srcset="img/tree-dusk-ultra.webp"><source media="(min-aspect-ratio:1/1)" srcset="img/tree-dusk-wide.webp"><img class="dusk" src="img/tree-dusk.webp" alt=""></picture><picture><source media="(min-aspect-ratio:19/10)" srcset="img/tree-night-ultra.webp"><source media="(min-aspect-ratio:1/1)" srcset="img/tree-night-wide.webp"><img class="night" src="img/tree-night.webp" alt=""></picture>
+      <span class="glow"></span><span class="lamps tall"><i style="left:50.0%;top:37.1%;--i:0"></i><i style="left:54.0%;top:42.0%;--i:7"></i><i style="left:45.5%;top:43.0%;--i:14"></i><i style="left:50.5%;top:47.0%;--i:4"></i><i style="left:57.0%;top:47.8%;--i:11"></i><i style="left:43.0%;top:50.5%;--i:1"></i><i style="left:53.0%;top:52.0%;--i:8"></i><i style="left:60.0%;top:54.0%;--i:15"></i><i style="left:40.5%;top:56.0%;--i:5"></i><i style="left:48.0%;top:56.2%;--i:12"></i><i style="left:56.0%;top:60.5%;--i:2"></i><i style="left:64.0%;top:60.0%;--i:9"></i><i style="left:38.5%;top:64.0%;--i:16"></i><i style="left:45.0%;top:66.5%;--i:6"></i><i style="left:52.5%;top:65.5%;--i:13"></i><i style="left:61.0%;top:68.0%;--i:3"></i><i style="left:69.0%;top:65.5%;--i:10"></i></span><span class="lamps wide"><i style="left:76.1%;top:24.0%;--i:0"></i><i style="left:78.0%;top:35.7%;--i:5"></i><i style="left:74.1%;top:43.7%;--i:10"></i><i style="left:77.6%;top:46.4%;--i:1"></i><i style="left:83.9%;top:48.6%;--i:6"></i><i style="left:69.6%;top:59.0%;--i:11"></i><i style="left:73.1%;top:55.4%;--i:2"></i><i style="left:79.6%;top:59.0%;--i:7"></i><i style="left:85.4%;top:59.3%;--i:12"></i><i style="left:67.1%;top:67.0%;--i:3"></i><i style="left:72.4%;top:69.2%;--i:8"></i><i style="left:77.8%;top:66.1%;--i:13"></i><i style="left:80.0%;top:31.0%;--i:4"></i><i style="left:76.0%;top:51.0%;--i:9"></i><b style="left:10%;top:72.5%"></b><b style="left:58.9%;top:73.5%"></b></span><span class="lamps ultra"><i style="left:62.2%;top:38.2%;--i:0"></i><i style="left:66.3%;top:37.6%;--i:5"></i><i style="left:68.3%;top:31.3%;--i:10"></i><i style="left:64.2%;top:40.0%;--i:2"></i><i style="left:68.8%;top:47.6%;--i:7"></i><i style="left:66.3%;top:52.3%;--i:12"></i><i style="left:60.2%;top:57.7%;--i:4"></i><i style="left:64.3%;top:65.2%;--i:9"></i><i style="left:66.1%;top:66.7%;--i:1"></i><i style="left:69.9%;top:68.9%;--i:6"></i><i style="left:72.0%;top:68.7%;--i:11"></i><i style="left:63.3%;top:69.7%;--i:3"></i><i style="left:61.7%;top:72.2%;--i:8"></i><b style="left:14.4%;top:73.6%"></b><b style="left:51.1%;top:72.2%"></b><b style="left:32.2%;top:75.5%"></b></span><span class="ring"></span>
+    </div></div>
+    <button id="box" class="tap" type="button"></button>
+  </div>
+</main>
+<script src="config.js"></script>
+<script src="gift.js"></script>
+<script>
+/* This file is only the design: looks and texts. Change anything you like.
+   The gift process is in gift.js, which tells this page what to draw.
+   Open index.html#demo to try the design without real notifications.
+   Names and personal wishes are set in setup.html, not here: this repo is public. */
+
+const TEXT = {
+  title: name => name ? `${name}, с\u00a0Новым\u00a0годом!` : "С Новым годом!",   // \u00a0 keeps the words on one line
+  // Used when a gift has no personal wish
+  wish: "Пусть новый год принесёт радость, здоровье и исполнит самое заветное желание!",
+  button: "Нажми на ёлку",
+  // The small line under the wish
+  status: {
+    ready:   "Нажми на ёлку — там подарок 🎁",
+    waiting: "Подарок упаковывается, скоро он придёт в Kaspi.kz",
+    slow:    "Подарок уже в пути — загляни в Kaspi.kz чуть позже 💛",
+    done:    "Готово! Подарочный сертификат ждёт тебя в Kaspi.kz 🎉",
+    failed:  "Не получилось открыть. Проверь интернет и нажми на ёлку ещё раз",
+    badlink: "Кажется, ссылка неполная. Попробуй отсканировать QR ещё раз"
+  }
+};
+const $ = id => document.getElementById(id);
+
+function draw({ state, name, note }){
+  const closed = state === "ready" || state === "failed";
+  // note is null while it isn't known yet: better no wish for a moment than the wrong one
+  const wish = state === "badlink" || note === null ? "" : note || TEXT.wish;
+  document.body.dataset.state = state;
+  document.body.classList.toggle("open", !closed);
+  document.body.classList.toggle("long", wish.length > 110);
+  $("box").disabled = !closed;
+  $("title").textContent = TEXT.title(name);
+  $("wish").textContent = wish; $("wish").hidden = !wish;
+  $("status").textContent = TEXT.status[state];
+}
+for(let i = 0; i < 40 + innerWidth / 14; i++){
+  const f = document.createElement("i"), s = 2 + Math.random() * 6;
+  f.style.cssText = `left:${Math.random()*100}vw;width:${s}px;height:${s}px;opacity:${.3+Math.random()*.6};animation-duration:${8+Math.random()*9}s;animation-delay:${-Math.random()*17}s`;
+  $("snow").append(f);
+}
+$("box").setAttribute("aria-label", TEXT.button);
+const gift = startGift(draw);
+$("box").addEventListener("click", gift.open);
+$("status").addEventListener("click", gift.open);   // many people tap the words, not the tree
+</script>
+</body>
+</html>

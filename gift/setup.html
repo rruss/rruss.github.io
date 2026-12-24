@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Gift QR — setup</title>
+<script src="config.js"></script>
+<script src="qrcode.min.js"></script>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; margin:0; background:#f4f1ea; color:#1d2433}
+  .wrap{max-width:720px; margin:0 auto; padding:28px 20px 60px}
+  h1{font-size:24px; margin:0 0 4px} h2{font-size:17px; margin:28px 0 10px}
+  .muted{color:#667085; font-size:14px; line-height:1.5}
+  label{display:block; font-size:13px; font-weight:600; margin:14px 0 6px}
+  input{width:100%; padding:10px 12px; font:inherit; font-size:15px; border:1px solid #cfd5e1; border-radius:8px; background:#fff}
+  .row{display:flex; gap:8px} .row input{flex:1}
+  button{font:inherit; font-size:14px; font-weight:600; padding:10px 14px; border-radius:8px; border:1px solid #1d2433; background:#1d2433; color:#fff; cursor:pointer}
+  button.ghost{background:#fff; color:#1d2433}
+  button:disabled{opacity:.5; cursor:default}
+  .btns{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+  code{background:#e9e4d8; padding:2px 6px; border-radius:5px; font-size:13px; word-break:break-all}
+  .status{font-size:13px; margin-top:8px; min-height:18px}
+  .ok{color:#1a7f4b} .err{color:#b42318}
+  ol{padding-left:20px; line-height:1.6; font-size:15px}
+
+  input:invalid{border-color:#b42318}
+  .gift-row{background:#fff; border:1px solid #cfd5e1; border-radius:10px; padding:12px 14px; margin-top:10px}
+  .gift-row.sel{border-color:#1d2433; box-shadow:0 0 0 1px #1d2433}
+  .gift-row .top{display:flex; justify-content:space-between; gap:12px; font-weight:600; overflow-wrap:anywhere}
+  .gift-row .note{color:#667085; font-size:14px; margin-top:4px; overflow-wrap:anywhere}
+  .gift-row button{padding:7px 10px; font-size:13px}
+  .badge{flex:none; font-size:12px; padding:3px 8px; border-radius:99px; background:#e9e4d8; height:fit-content}
+  .badge.opened{background:#fde3b0} .badge.sent{background:#c9ecd6} .badge.failed{background:#fbd5d0}
+  .who{font-size:13px; color:#667085; margin-top:3mm}
+  #phoneQr{background:#fff; padding:16px; width:232px; margin-top:12px; border-radius:8px}
+  [hidden]{display:none!important}
+
+  /* printable card: 85 x 55 mm, standard bank-card-ish size */
+  .card{
+    width:85mm; height:55mm; background:#0e1726; color:#f6efe4; border-radius:3.5mm;
+    display:flex; align-items:center; gap:4mm; padding:4mm; margin-top:12px; overflow:hidden;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .card .qr{background:#fff; padding:4mm; border-radius:2mm; width:46mm; height:46mm; flex:none}
+  .card .qr img,.card .qr canvas{width:100%!important; height:100%!important}
+  .card .txt{display:flex; flex-direction:column; gap:2mm; min-width:0}
+  .card .big{font-size:4.6mm; font-weight:700; line-height:1.15}
+  .card .small{font-size:3mm; color:#b9c2d3; line-height:1.35}
+  .card .gift{font-size:8mm; line-height:1}
+
+  @media print{
+    body{background:#fff}
+    .wrap{padding:0}
+    .wrap > *:not(#printArea){display:none!important}
+    #printArea h2,#printArea .btns,#printArea .muted{display:none!important}
+    .card{margin:0}
+    @page{margin:10mm}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎁 Gift QR — setup</h1>
+  <p class="muted">Gifts are stored in your own Cloudflare Worker, so this page shows the same list on every device that has your topic.</p>
+  <div class="status" id="conn" role="status"></div>
+
+  <h2>1. Your secret topic</h2>
+  <p class="muted">The topic is your password: it receives your notifications and controls your gifts. It is not in the QR codes. Never share it.</p>
+  <label for="topic">Topic</label>
+  <div class="row">
+    <input id="topic" spellcheck="false" autocomplete="off" autocapitalize="off" pattern="[-_A-Za-z0-9]{16,64}">
+    <button class="ghost" id="regen" type="button">New</button>
+  </div>
+  <p class="muted" style="margin-top:8px">Put exactly this topic in the <b>ntfy</b> app on your phone (tap <b>+</b>, server: ntfy.sh) and in the Worker with <code>npx wrangler secret put TOPIC</code>.</p>
+  <div class="btns">
+    <button class="ghost" id="copyTopic" type="button">Copy topic</button>
+    <button class="ghost" id="showPhone" type="button">Open this page on my phone</button>
+  </div>
+  <div id="phoneBox" hidden>
+    <div id="phoneQr"></div>
+    <p class="muted">Scan with <b>your</b> phone. This code contains your topic, so don't print it or show it to anyone.</p>
+  </div>
+
+  <h2>2. Test the notification</h2>
+  <div class="btns"><button id="test" type="button">Send test notification</button></div>
+  <div class="status" id="testStatus" role="status"></div>
+
+  <h2>3. Gifts</h2>
+  <form id="form">
+    <label for="name" id="formTitle">New gift: recipient's name (optional)</label>
+    <input id="name" autocomplete="off" maxlength="40">
+    <label for="note">Your wish, shown on the page from the start (empty = the standard New Year wish)</label>
+    <input id="note" autocomplete="off" maxlength="200">
+    <div class="btns">
+      <button id="save" type="submit">Add gift</button>
+      <button class="ghost" id="cancel" type="button" hidden>Cancel</button>
+    </div>
+  </form>
+  <div class="status" id="status" role="status"></div>
+  <div id="list"></div>
+  <p class="muted">You can change the name and wish even after the card is printed: the QR code stays the same. After a rehearsal, press <b>Reset</b>, or the recipient will see your test.</p>
+
+  <div id="printArea" hidden>
+    <h2>4. Print the card</h2>
+    <p class="muted">Card is 85 × 55 mm. Print at 100% scale (no “fit to page”). The line under the card tells you whose it is; cut it off.</p>
+    <div class="card" id="card">
+      <div class="qr" id="qr"></div>
+      <div class="txt">
+        <div class="gift">🎁</div>
+        <div class="big" contenteditable="true">Отсканируй меня</div>
+        <div class="small" contenteditable="true">Камерой телефона — там тебя ждёт подарок</div>
+      </div>
+    </div>
+    <div class="who" id="who"></div>
+    <p class="muted">Tip: click the card text to edit it before printing.</p>
+    <div class="btns">
+      <button id="print" type="button">Print card</button>
+      <button class="ghost" id="dl" type="button">Download QR (PNG)</button>
+    </div>
+  </div>
+
+  <h2>Day-of checklist</h2>
+  <ol>
+    <li>The gift says <b>Not opened</b> in the list above.</li>
+    <li>Phone charged, not on silent, ntfy notifications allowed.</li>
+    <li>Kaspi → Сертификаты: design, amount, message and phone number filled in. Stop just before <b>«Подарить сертификат»</b>.</li>
+    <li>They tap the box → you get “<i>Name</i> opened the gift”. Check the name → tap <b>Подарить сертификат</b> in Kaspi and pay.</li>
+    <li>Tap <b>Sent ✅</b> on the notification, or <b>Mark as sent</b> here. The line under the wish changes to “Готово!”.</li>
+  </ol>
+</div>
+
+<script src="setup.js"></script>
+</body>
+</html>
